@@ -74,6 +74,14 @@
       "States": [{ "Image": "imgs/status", "ShowTitle": true, "TitleAlignment": "middle", "TitleColor": "#FFFFFF" }]
     },
     {
+      "UUID": "com.paultyng.agentsd.ci",
+      "Name": "CI",
+      "Icon": "imgs/status",
+      "Tooltip": "CI state of the pull request for the selected session's branch. Press to open the PR.",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/status", "ShowTitle": true, "TitleAlignment": "middle", "TitleColor": "#FFFFFF" }]
+    },
+    {
       "UUID": "com.paultyng.agentsd.session-dial",
       "Name": "Session Selector",
       "Icon": "imgs/session",

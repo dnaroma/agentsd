@@ -6,6 +6,7 @@ import { setManager } from "./actions/base";
 
 import { AlwaysAllowButton } from "./actions/always-allow-button";
 import { ApproveButton } from "./actions/approve-button";
+import { CiButton } from "./actions/ci-button";
 import { DenyButton } from "./actions/deny-button";
 import { FocusButton } from "./actions/focus-button";
 import { ModeButton } from "./actions/mode-button";
@@ -39,6 +40,7 @@ streamDeck.actions.registerAction(new AlwaysAllowButton());
 streamDeck.actions.registerAction(new DenyButton());
 streamDeck.actions.registerAction(new FocusButton());
 streamDeck.actions.registerAction(new UsageButton());
+streamDeck.actions.registerAction(new CiButton());
 streamDeck.actions.registerAction(new SessionDial());
 
 streamDeck.logger.setLevel("info");
