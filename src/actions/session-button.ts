@@ -2,7 +2,7 @@ import { action, type KeyDownEvent } from "@elgato/streamdeck";
 import { basename } from "node:path";
 import { ManagedAction } from "./base";
 import { State } from "../types";
-import { escapeXml, svgDataUri } from "../util/svg";
+import { escapeXml, svgDataUri, textBlock } from "../util/svg";
 
 const STATE_COLORS: Record<State, string> = {
   [State.DISCONNECTED]: "#333333",
@@ -25,18 +25,12 @@ export class SessionButton extends ManagedAction {
     const count = this.manager?.sessionCount ?? 0;
     const suffix = count > 1 ? `(${(this.manager?.activeIndex ?? 0) + 1}/${count})` : "";
 
-    let textSvg: string;
-    if (suffix) {
-      textSvg =
-        `<text x="72" y="58" text-anchor="middle" dominant-baseline="middle" ` +
-        `font-family="sans-serif" font-size="22" font-weight="bold" fill="white">${escapeXml(title)}</text>` +
-        `<text x="72" y="86" text-anchor="middle" dominant-baseline="middle" ` +
-        `font-family="sans-serif" font-size="18" fill="white">${escapeXml(suffix)}</text>`;
-    } else {
-      textSvg =
-        `<text x="72" y="72" text-anchor="middle" dominant-baseline="middle" ` +
-        `font-family="sans-serif" font-size="22" font-weight="bold" fill="white">${escapeXml(title)}</text>`;
-    }
+    // Folder names can be long (worktrees, dated dirs): wrap onto lines at separators and keep
+    // the font large enough to read on a 72px key; only ellipsize (middle) when it still won't fit.
+    const textSvg = textBlock([
+      { text: title, maxSize: 26, minSize: 20, bold: true, ellipsis: "middle", maxLines: 3 },
+      ...(suffix ? [{ text: suffix, maxSize: 20, minSize: 20 }] : []),
+    ]);
 
     const image = svgDataUri(
       `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144">` +
