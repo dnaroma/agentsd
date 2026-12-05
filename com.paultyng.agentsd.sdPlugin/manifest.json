@@ -66,6 +66,14 @@
       "States": [{ "Image": "imgs/deny", "ShowTitle": true, "TitleAlignment": "bottom", "TitleColor": "#FFFFFF" }]
     },
     {
+      "UUID": "com.paultyng.agentsd.usage",
+      "Name": "Usage",
+      "Icon": "imgs/status",
+      "Tooltip": "Prompt size (context tokens) and total output tokens of the selected session.",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/status", "ShowTitle": true, "TitleAlignment": "middle", "TitleColor": "#FFFFFF" }]
+    },
+    {
       "UUID": "com.paultyng.agentsd.session-dial",
       "Name": "Session Selector",
       "Icon": "imgs/session",

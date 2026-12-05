@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { extractModel, isRealModel } from "../../src/util/transcript";
+import { extractModel, extractUsage, formatTokens, isRealModel } from "../../src/util/transcript";
 
 let workDir: string | null = null;
 
@@ -94,5 +94,45 @@ describe("isRealModel", () => {
 
   it("accepts real model ids", () => {
     expect(isRealModel("claude-sonnet-5-5")).toBe(true);
+  });
+});
+
+describe("extractUsage", () => {
+  const assistant = (id: string, model: string, usage: Record<string, number>) => ({
+    type: "assistant",
+    message: { id, role: "assistant", model, usage },
+  });
+
+  it("de-duplicates by message id and reports the latest prompt size", async () => {
+    const path = await writeJsonl([
+      assistant("m1", "claude-opus-5-5", { input_tokens: 2, cache_read_input_tokens: 1000, cache_creation_input_tokens: 500, output_tokens: 100 }),
+      assistant("m1", "claude-opus-5-5", { input_tokens: 2, cache_read_input_tokens: 1000, cache_creation_input_tokens: 500, output_tokens: 100 }),
+      assistant("m2", "claude-opus-5-5", { input_tokens: 4, cache_read_input_tokens: 2000, cache_creation_input_tokens: 10, output_tokens: 50 }),
+    ]);
+    expect(await extractUsage(path)).toEqual({ contextTokens: 2014, outputTokens: 150 });
+  });
+
+  it("ignores synthetic and all-zero messages", async () => {
+    const path = await writeJsonl([
+      assistant("m1", "claude-opus-5-5", { input_tokens: 5, cache_read_input_tokens: 95, output_tokens: 20 }),
+      assistant("m2", "<synthetic>", { input_tokens: 9999, output_tokens: 9999 }),
+      assistant("m3", "claude-opus-5-5", { input_tokens: 0, output_tokens: 0 }),
+    ]);
+    expect(await extractUsage(path)).toEqual({ contextTokens: 100, outputTokens: 20 });
+  });
+
+  it("returns null for a missing file or a transcript without usage", async () => {
+    expect(await extractUsage("/nonexistent/transcript.jsonl")).toBeNull();
+    const path = await writeJsonl([{ type: "user", message: { role: "user", content: "hi" } }]);
+    expect(await extractUsage(path)).toBeNull();
+  });
+});
+
+describe("formatTokens", () => {
+  it("abbreviates thousands and millions", () => {
+    expect(formatTokens(950)).toBe("950");
+    expect(formatTokens(12_345)).toBe("12.3k");
+    expect(formatTokens(283_512)).toBe("284k");
+    expect(formatTokens(1_250_000)).toBe("1.3M");
   });
 });

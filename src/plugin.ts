@@ -13,6 +13,7 @@ import { SessionButton } from "./actions/session-button";
 import { SessionDial } from "./actions/session-dial";
 import { StatusButton } from "./actions/status-button";
 import { StopButton } from "./actions/stop-button";
+import { UsageButton } from "./actions/usage-button";
 
 // Global error handlers — prevent silent crashes
 process.on("uncaughtException", (err) => {
@@ -37,6 +38,7 @@ streamDeck.actions.registerAction(new ApproveButton());
 streamDeck.actions.registerAction(new AlwaysAllowButton());
 streamDeck.actions.registerAction(new DenyButton());
 streamDeck.actions.registerAction(new FocusButton());
+streamDeck.actions.registerAction(new UsageButton());
 streamDeck.actions.registerAction(new SessionDial());
 
 streamDeck.logger.setLevel("info");

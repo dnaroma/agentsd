@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { UsageSummary } from "./util/transcript";
 
 export enum State {
   DISCONNECTED = "DISCONNECTED",
@@ -67,6 +68,10 @@ export interface SessionState {
   pid: number | null;
   /** Epoch ms of last hook event, used for stale-session pruning. */
   lastActivity: number;
+  /** Transcript JSONL path, remembered so usage can be re-read on Stop. */
+  transcriptPath: string | null;
+  /** Token usage from the transcript; null until first read. */
+  usage: UsageSummary | null;
 }
 
 /**

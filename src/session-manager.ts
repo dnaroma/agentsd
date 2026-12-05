@@ -3,7 +3,7 @@ import streamDeck from "@elgato/streamdeck";
 import { transition } from "./state-machine";
 import type { HookEventName, HookPayload, PendingPermission, SessionSnapshot, SessionState } from "./types";
 import { State } from "./types";
-import { extractModel, isRealModel } from "./util/transcript";
+import { extractModel, extractUsage, isRealModel } from "./util/transcript";
 
 /** Prune idle/disconnected sessions with no activity for 1 minute. */
 const STALE_MS = 60 * 1000;
@@ -88,6 +88,7 @@ export class SessionManager extends EventEmitter {
     if (!id) return undefined;
 
     let session = this.sessions.get(id);
+    const created = !session;
 
     if (!session) {
       // Auto-create session on any event (handles missed SessionStart or plugin restart).
@@ -104,6 +105,8 @@ export class SessionManager extends EventEmitter {
         pendingPermission: null,
         pid: null,
         lastActivity: Date.now(),
+        transcriptPath: null,
+        usage: null,
       };
       this.sessions.set(id, session);
 
@@ -121,6 +124,9 @@ export class SessionManager extends EventEmitter {
 
     session.lastActivity = Date.now();
     if (isRealModel(payload.model)) session.model = payload.model;
+    if (payload.transcript_path) session.transcriptPath = payload.transcript_path;
+    // A session created mid-conversation (plugin restart) has history to read right away.
+    if (created) this.refreshUsage(session);
 
     // Apply state transition
     const prevState = session.state;
@@ -185,6 +191,7 @@ export class SessionManager extends EventEmitter {
         break;
       case "Stop":
         session.currentTool = null;
+        this.refreshUsage(session);
         break;
       case "StopFailure":
         session.currentTool = null;
@@ -201,6 +208,19 @@ export class SessionManager extends EventEmitter {
 
     this.emit("sessionUpdated", session, event);
     return session;
+  }
+
+  /** Re-read token usage from the transcript; the key is redrawn once it resolves. */
+  private refreshUsage(session: SessionState): void {
+    const { id, transcriptPath } = session;
+    if (!transcriptPath) return;
+    extractUsage(transcriptPath).then((usage) => {
+      const s = this.sessions.get(id);
+      if (usage && s) {
+        s.usage = usage;
+        this.emit("sessionUpdated", s, "Stop");
+      }
+    });
   }
 
   /** Store the resolved PID for a session. Updated on every hook event to stay fresh. */
