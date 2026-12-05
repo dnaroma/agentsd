@@ -1,8 +1,16 @@
 import { readFile } from "node:fs/promises";
 
 /**
+ * Claude Code tags locally generated assistant messages (API errors, interrupts, ...) with a
+ * placeholder model such as "<synthetic>". That is not a model worth showing.
+ */
+export function isRealModel(model: unknown): model is string {
+  return typeof model === "string" && model !== "" && !model.startsWith("<");
+}
+
+/**
  * Extract the model identifier from a Claude Code transcript JSONL file.
- * Scans from the end to find the most recent assistant message with a model field.
+ * Scans from the end to find the most recent assistant message with a real model field.
  */
 export async function extractModel(transcriptPath: string): Promise<string | null> {
   // TODO: for large transcripts, use a reverse/streaming reader instead of loading the whole file
@@ -17,7 +25,7 @@ export async function extractModel(transcriptPath: string): Promise<string | nul
   for (let i = lines.length - 1; i >= 0; i--) {
     try {
       const record = JSON.parse(lines[i]);
-      if (record.type === "assistant" && record.message?.model) {
+      if (record.type === "assistant" && isRealModel(record.message?.model)) {
         return record.message.model;
       }
     } catch {

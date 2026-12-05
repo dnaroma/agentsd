@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { extractModel } from "../../src/util/transcript";
+import { extractModel, isRealModel } from "../../src/util/transcript";
 
 let workDir: string | null = null;
 
@@ -63,5 +63,36 @@ describe("extractModel", () => {
       { type: "assistant", message: { role: "assistant", content: "no model here" } },
     ]);
     expect(await extractModel(path)).toBeNull();
+  });
+});
+
+describe("extractModel with synthetic messages", () => {
+  it("skips <synthetic> assistant messages and returns the previous real model", async () => {
+    const path = await writeJsonl([
+      { type: "assistant", message: { role: "assistant", model: "claude-opus-5-5", content: "ok" } },
+      { type: "assistant", isApiErrorMessage: true, message: { role: "assistant", model: "<synthetic>", content: "API Error: ECONNRESET" } },
+    ]);
+    expect(await extractModel(path)).toBe("claude-opus-5-5");
+  });
+
+  it("returns null when every assistant message is synthetic", async () => {
+    const path = await writeJsonl([
+      { type: "assistant", message: { role: "assistant", model: "<synthetic>", content: "x" } },
+    ]);
+    expect(await extractModel(path)).toBeNull();
+  });
+});
+
+describe("isRealModel", () => {
+  it("rejects placeholders and non-strings", () => {
+    expect(isRealModel("<synthetic>")).toBe(false);
+    expect(isRealModel("")).toBe(false);
+    expect(isRealModel(undefined)).toBe(false);
+    expect(isRealModel(null)).toBe(false);
+    expect(isRealModel(42)).toBe(false);
+  });
+
+  it("accepts real model ids", () => {
+    expect(isRealModel("claude-sonnet-5-5")).toBe(true);
   });
 });

@@ -333,3 +333,24 @@ describe("SessionManager event emission", () => {
     expect(changes).toEqual([SESSION_B, SESSION_A]);
   });
 });
+
+describe("SessionManager model tracking", () => {
+  let m: SessionManager;
+  afterEach(() => m?.stop());
+
+  it("ignores the <synthetic> placeholder model from hook payloads", () => {
+    m = new SessionManager();
+    m.handleEvent("SessionStart", { session_id: SESSION_A, model: "<synthetic>" });
+    expect(m.activeSession?.model).toBeNull();
+
+    m.handleEvent("PreToolUse", { session_id: SESSION_A, tool_name: "Bash", model: "claude-opus-5-5" });
+    expect(m.activeSession?.model).toBe("claude-opus-5-5");
+  });
+
+  it("does not replace a real model with a placeholder", () => {
+    m = new SessionManager();
+    m.handleEvent("SessionStart", { session_id: SESSION_A, model: "claude-sonnet-5-5" });
+    m.handleEvent("Stop", { session_id: SESSION_A, model: "<synthetic>" });
+    expect(m.activeSession?.model).toBe("claude-sonnet-5-5");
+  });
+});

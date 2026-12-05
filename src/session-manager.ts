@@ -3,7 +3,7 @@ import streamDeck from "@elgato/streamdeck";
 import { transition } from "./state-machine";
 import type { HookEventName, HookPayload, PendingPermission, SessionSnapshot, SessionState } from "./types";
 import { State } from "./types";
-import { extractModel } from "./util/transcript";
+import { extractModel, isRealModel } from "./util/transcript";
 
 /** Prune idle/disconnected sessions with no activity for 1 minute. */
 const STALE_MS = 60 * 1000;
@@ -100,7 +100,7 @@ export class SessionManager extends EventEmitter {
         currentTool: null,
         activeWork: 0,
         lastError: null,
-        model: payload.model ?? null,
+        model: isRealModel(payload.model) ? payload.model : null,
         pendingPermission: null,
         pid: null,
         lastActivity: Date.now(),
@@ -120,7 +120,7 @@ export class SessionManager extends EventEmitter {
     }
 
     session.lastActivity = Date.now();
-    if (payload.model) session.model = payload.model;
+    if (isRealModel(payload.model)) session.model = payload.model;
 
     // Apply state transition
     const prevState = session.state;
