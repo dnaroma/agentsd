@@ -71,7 +71,7 @@ npm run debug:hooks  # interactive hook event probe
 | **Always Allow** | Button | Approve and add session-scoped allow rule for the tool. Gold when active, gray otherwise. |
 | **Deny** | Button | Deny pending permission. Red when active, gray otherwise. |
 | **Stop** | Button | Send Ctrl+C interrupt to frontmost Ghostty terminal. Red when a session is active. |
-| **Focus** | Button | Bring Ghostty (or Claude Desktop) to foreground. |
+| **Focus** | Button | Bring Claude desktop to the foreground and open the selected session (via `claude://code/continue`; falls back to just activating the app). |
 
 ## Session states
 

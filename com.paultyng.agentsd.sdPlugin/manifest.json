@@ -29,7 +29,7 @@
       "UUID": "com.paultyng.agentsd.focus",
       "Name": "Focus",
       "Icon": "imgs/focus",
-      "Tooltip": "Bring Ghostty or Claude Desktop to front.",
+      "Tooltip": "Bring Claude desktop to front and open the selected session.",
       "Controllers": ["Keypad"],
       "States": [{ "Image": "imgs/focus", "ShowTitle": true, "TitleAlignment": "bottom", "TitleColor": "#FFFFFF" }]
     },
