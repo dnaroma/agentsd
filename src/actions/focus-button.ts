@@ -2,6 +2,7 @@ import streamDeck, { type KeyDownEvent, action } from "@elgato/streamdeck";
 import { execFile } from "node:child_process";
 import { focusClaudeDesktop } from "../util/applescript";
 import { desktopSessionUrl, findDesktopSessionId } from "../util/desktop-session";
+import { iconButton } from "../util/svg";
 import { ManagedAction } from "./base";
 
 function openUrl(url: string): Promise<void> {
@@ -35,6 +36,17 @@ export class FocusButton extends ManagedAction {
     }
   }
 
-  // Nothing to draw: the key keeps its static icon.
-  protected render(): void {}
+  // The manifest's icon files are not shipped, so draw the key: a target ring with crosshair ticks.
+  protected render(): void {
+    const icon = iconButton(
+      "#1f6feb",
+      `<circle cx="72" cy="58" r="28" stroke="white" stroke-width="8" fill="none"/>` +
+      `<circle cx="72" cy="58" r="8" fill="white"/>` +
+      `<path d="M72 14 V30 M72 86 V102 M28 58 H44 M100 58 H116" stroke="white" stroke-width="8" stroke-linecap="round"/>`,
+    );
+    for (const act of this.actions) {
+      act.setTitle("Focus");
+      act.setImage(icon);
+    }
+  }
 }
